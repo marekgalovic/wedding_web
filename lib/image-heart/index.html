@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Heart</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; }
+  /* The component fills whatever element you give it — size this box however you like */
+  #heart { width: 100%; height: 100vh; }
+</style>
+<!-- three.js from a CDN. To self-host, download three.module.js and point this at your copy. -->
+<script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+  <div id="heart"></div>
+  <script type="module">
+    import { createImageHeart } from './image-heart.js';
+
+    const images = Array.from({ length: 36 }, (_, i) => `img/${String(i).padStart(2, '0')}.jpg`);
+
+    createImageHeart(document.getElementById('heart'), {
+      images,
+      shape: 'heart',
+      count: 40,
+      size: 0.4,
+      speed: -0.04,
+      sens: 0.5,
+      lift: 0.4,
+      background: '#000000',
+      // onSelect: (card, imageIndex) => console.log('clicked image', imageIndex),
+    });
+  </script>
+</body>
+</html>

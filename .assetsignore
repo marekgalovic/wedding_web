@@ -1,0 +1,8 @@
+*.fig
+assets/*.fig
+*.zip
+**/.DS_Store
+.git/
+README.md
+lib/image-heart/*.html
+lib/image-heart/README.md

@@ -1,0 +1,502 @@
+@font-face {
+  font-family: "PP Playground";
+  src: url("./assets/fonts/playground.woff") format("woff");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "TRJN DaVinci";
+  src: url("./assets/fonts/davinci.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DaVinci for Balbin";
+  src: url("./assets/fonts/balbin.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Biro Script Plus";
+  src: url("./assets/fonts/biro.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --blush: #e9dcd4;
+  --wine: #732f2c;
+  --cream: #ffecc6;
+  --umber: #412323;
+  --ink: #423b2e;
+  --serif: 'TRJN DaVinci', 'DaVinci for Balbin', 'Times New Roman', serif;
+  --balbin: 'DaVinci for Balbin', var(--serif);
+  --lace: clamp(68px, 10vw, 186px);
+  /* One rem is 16 design pixels at the reference width of 1440. */
+  font-size: clamp(12px, 1.111111vw, 21px);
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p, fieldset, ol { margin: 0 }
+body {
+  background: var(--blush);
+  color: var(--wine);
+  font: 400 2rem/1 var(--serif);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures contextual;
+  text-align: center;
+  text-transform: uppercase;
+}
+main { overflow: clip }
+[hidden] { display: none !important }
+.filters { position: absolute }
+.script {
+  position: relative;
+  height: 1em;
+  font: 500 5rem/1 'PP Playground', 'Snell Roundhand', cursive;
+  text-transform: none;
+  white-space: nowrap;
+  transform: rotate(-5deg);
+  display: grid;
+  place-items: center;
+}
+
+.painting { position: relative; isolation: isolate }
+.painting::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--scene) center / cover no-repeat;
+  filter: var(--filter);
+  mask:
+    url("./assets/lace-top.svg") center top / calc(2 * var(--lace)) var(--lace) repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - 1.5 * var(--lace)) no-repeat,
+    url("./assets/lace.svg") center bottom / calc(2 * var(--lace)) var(--lace) repeat-x;
+}
+.hero {
+  --scene: url("./assets/garden.webp");
+  --filter: url(#garden);
+  height: max(71.1111vw, 40rem);
+  color: var(--cream);
+  font-size: 2.22222vw;
+}
+.hero::before {
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - .75 * var(--lace)) no-repeat,
+    url("./assets/lace.svg") center bottom / calc(2 * var(--lace)) var(--lace) repeat-x;
+}
+.hero > * { position: absolute; left: 50.55%; translate: -50% -50%; width: max-content }
+.hero .guests { left: 50.13% }
+.guests { top: 30.05%; font-size: 5.55556vw }
+.invite { top: 37.4% }
+.hero h1 { top: 51.9%; font-size: 11.11111vw; left: 49.7% }
+.date { top: 63.25% }
+
+.memories {
+  height: 75rem;
+  display: grid;
+  place-items: center;
+}
+#heart {
+  width: min(94vw, 58.25rem);
+  aspect-ratio: 932/903;
+  transform: translateX(2.57%);
+}
+.css-heart {
+  container-type: size;
+  perspective: min(170vw, 106rem);
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.css-heart:active { cursor: grabbing }
+.photo-cloud {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.photo-cloud img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5.4cqh;
+  translate: -50% -50%;
+  transition: scale .2s;
+}
+.photo-cloud img:hover { scale: 1.08 }
+
+.venue {
+  --scene: url("./assets/courtyard.webp");
+  --filter: url(#courtyard);
+  padding: 18.33vw 0 20.07vw;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+.track { width: min(45rem, 90vw, 75svh); aspect-ratio: 720/1022 }
+.envelope {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  container-type: inline-size;
+  perspective: 1300px;
+  --fold: 0deg;
+  --depth: 0;
+  --offset: 0%;
+}
+/* The same artwork is split at the two original folds. */
+.pocket, .front, .lid {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 73.3855%;
+  background: url("./assets/envelope.webp") center / 100% 100% no-repeat;
+  filter: url(#rose);
+}
+.pocket { clip-path: inset(38.45% 0 0) }
+.lid {
+  height: 28.3%;
+  bottom: 45.05%;
+  background-size: 100% 259.5%;
+  background-position: top;
+  transform-origin: bottom;
+  transform: rotateX(var(--fold));
+  z-index: var(--depth);
+}
+.front {
+  z-index: 2;
+  clip-path: polygon(0 38.5%, 44.6% 65.4%, 48% 63.1%, 50% 62.6%, 52% 63.1%, 55.4% 65.4%, 100% 38.5%, 100% 100%, 0 100%);
+}
+.letter {
+  position: absolute;
+  left: 10%;
+  top: 0;
+  width: 80%;
+  height: 76.72%;
+  font-size: 4.44444cqw;
+  background: url("./assets/letter.svg") center / 100% 100% no-repeat;
+  transform: translateY(var(--offset));
+  z-index: 1;
+  clip-path: inset(0 0 max(0%, var(--offset) - 30%) 0);
+}
+.letter > * { position: absolute; width: 100%; left: 0; translate: 0 -50% }
+.letter h2 { top: 21.55%; left: -1.25%; font-size: 11.111cqw }
+.letter time { top: 50.89% }
+.letter address { top: 71.43%; left: .26%; font-style: normal }
+
+.information { margin: auto; max-width: 90rem; padding: 12rem 3rem }
+.information h2, .rsvp h2 { font-size: 10rem }
+.information h2 { display: grid; align-items: center; height: 13.21rem; margin-bottom: 6rem }
+.tips, .schedule { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6rem 3rem }
+.tips article, .schedule li { min-width: 0; position: relative }
+.drawing {
+  width: min(100%, 20rem);
+  aspect-ratio: 320 / 292;
+  margin: auto;
+  background: var(--wine); mask: var(--illustration) center / contain no-repeat;
+}
+.clothes { --illustration: url("./assets/clothes.webp") }
+.gifts { --illustration: url("./assets/gifts.webp") }
+.visitors { --illustration: url("./assets/visitors.webp") }
+.arrival { --illustration: url("./assets/arrival.webp") }
+.rings { --illustration: url("./assets/rings.webp") }
+.dinner { --illustration: url("./assets/dinner.webp") }
+.dance { --illustration: url("./assets/dance.webp") }
+.cake { --illustration: url("./assets/cake.webp") }
+.disco { --illustration: url("./assets/disco.webp") }
+.information h3 { top: .125em }
+.tips h3 { margin: 1.5rem 0 }
+.tips p { font-size: max(15px, 1rem); line-height: 1; text-wrap: pretty }
+.swatches { display: flex; gap: .5rem; justify-content: center; margin-top: 1.5rem }
+.swatches i { width: 2rem; height: 2rem; background: #f2d1ca; border-radius: 50% }
+.swatches i:nth-child(2) { background: #bfcbb1 }
+.swatches i:nth-child(3) { background: #cae2f2 }
+.swatches i:nth-child(4) { background: var(--wine) }
+.bow {
+  height: 5rem;
+  margin: 6rem auto;
+  width: 94.5%;
+  position: relative;
+}
+.bow::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1271/166;
+  background: url("./assets/ribbon.svg") center / contain no-repeat;
+}
+.schedule { padding: 0; list-style: none }
+.schedule h3 { line-height: 1 }
+.schedule time { display: block }
+.schedule li::after {
+  content: '';
+  position: absolute;
+  width: 59%;
+  height: 9%;
+  top: 29%;
+  left: 78%;
+  background: var(--line, none) center / contain no-repeat;
+}
+.schedule li:nth-child(1) { --line: url("./assets/line1.svg") }
+.schedule li:nth-child(2) { --line: url("./assets/line2.svg") }
+.schedule li:nth-child(3)::after { --line: url("./assets/line3.svg"); width: 30%; height: 27%; top: 38%; left: 82% }
+.schedule li:nth-child(4)::after { --line: url("./assets/line4.svg"); width: 27%; height: 24%; top: 8%; left: -13.5% }
+.schedule li:nth-child(5)::after { --line: url("./assets/line5.svg"); width: 46%; top: 32%; left: -23% }
+.schedule li:nth-child(6)::after { --line: url("./assets/line6.svg"); width: 56%; top: 29%; left: -35% }
+
+.rsvp {
+  position: relative;
+  background: var(--umber);
+  color: var(--cream);
+  padding: 18rem 0;
+}
+.rsvp::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: var(--lace);
+  background: var(--blush);
+  mask: url("./assets/lace.svg") center bottom / calc(2 * var(--lace)) var(--lace) repeat-x;
+  translate: 0 -33%;
+}
+.rsvp h2 { top: .098em; height: 9rem; margin-bottom: 6rem }
+form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5em;
+  min-height: 11em;
+  white-space: nowrap;
+}
+fieldset, .field {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3em;
+  height: 1em;
+  min-width: 0;
+}
+fieldset label, .field { position: relative }
+fieldset span { display: grid; place-items: center; position: relative }
+input[type=radio] {
+  position: absolute;
+  opacity: 0;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  margin: 0;
+  width: calc(100% + 2.25em);
+  height: 2.2em;
+  min-height: 44px;
+  font: inherit;
+  cursor: pointer;
+  z-index: 1;
+}
+fieldset span::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  width: 5.16em;
+  height: 2.27em;
+  background: url("./assets/circle.svg") center / contain no-repeat;
+  opacity: 0;
+  transform: rotate(-8deg);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path .32s ease, opacity .2s;
+}
+.partner span::after {
+  background-image: url("./assets/oval.svg");
+  transform: rotate(-5.74deg);
+  width: 8.96em;
+  height: 2.49em;
+}
+input:checked + span::after { opacity: 1; clip-path: inset(0) }
+input:focus-visible + span, input[type=text]:focus-visible, summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: .15em;
+}
+.field { gap: .75em }
+.field input {
+  font: inherit;
+  line-height: 1;
+  text-transform: inherit;
+  width: 5.88em;
+  min-width: 0;
+  background: transparent url("./assets/short-line.svg") center bottom / 100% .3em no-repeat;
+  border: 0;
+  color: inherit;
+  padding: .2em 0;
+  text-align: center;
+  border-radius: 0;
+}
+.song { gap: 1.5em; font-family: var(--balbin) }
+.song input { width: 10.31em; background-image: url("./assets/long-line.svg") }
+input::placeholder { color: #ffecc640; opacity: 1 }
+
+.celebration {
+  --scene: url("./assets/hall.webp");
+  --filter: url(#hall);
+  display: grid;
+  place-items: center;
+  height: max(100vw, 62rem);
+}
+.celebration::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  height: var(--lace);
+  inset-inline: 0;
+  z-index: -2;
+  background: var(--umber);
+}
+.postcard {
+  width: min(50rem, 88vw);
+  aspect-ratio: 4/3;
+  background: #fafafa url("./assets/paper.webp") center / cover;
+  container-type: inline-size;
+  position: relative;
+  color: var(--ink);
+  box-shadow: 0 1rem 2rem #301a1822;
+}
+.postcard h2 {
+  position: absolute;
+  width: max-content;
+  left: 36.77%;
+  top: 18.16%;
+  translate: -50% -50%;
+  font-size: 10cqw;
+}
+.postcard p {
+  position: absolute;
+  left: 5%;
+  top: 53.5%;
+  width: 79.375%;
+  padding: .625cqw 0 0 2.5cqw;
+  height: 32.5%;
+  background: url("./assets/note-lines.svg") center / 100% 100% no-repeat;
+  font: 400 5cqw/1.5 'Biro Script Plus', 'Snell Roundhand', cursive;
+  text-transform: none;
+  text-align: left;
+  white-space: nowrap;
+}
+.stamp {
+  position: absolute;
+  top: 1.7%;
+  right: 1.8%;
+  width: 15%;
+  aspect-ratio: 120/164;
+  transform: rotate(-2deg);
+  background: url("./assets/stamp.webp") center / contain no-repeat;
+  color: var(--wine);
+  font-size: 2.68156cqw;
+  white-space: nowrap;
+}
+.stamp span { position: absolute; left: 0; width: 100%; top: 5.94% }
+.stamp span:last-child { top: 80.74% }
+.stamp::before {
+  content: '';
+  position: absolute;
+  inset: 20% 9%;
+  background: var(--wine);
+  mask: url("./assets/stamp-couple.webp") center / contain no-repeat;
+}
+
+.faq { padding: 12rem 0 18rem; margin: auto; width: min(50rem, 90vw) }
+.faq h2 { height: 7.72rem; margin-bottom: 6rem }
+details { background: white; border-radius: .5rem; text-align: left; margin-bottom: 2px }
+details:last-child { margin-bottom: 0 }
+summary {
+  list-style: none;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5em;
+  cursor: pointer;
+  font-family: var(--balbin);
+  font-size: 1em;
+  min-height: 5rem;
+}
+summary::-webkit-details-marker { display: none }
+summary::after {
+  content: '';
+  flex: 0 0 1.06em;
+  height: .78em;
+  background: url("./assets/chevron.svg") center / contain no-repeat;
+  transition: transform .2s;
+}
+details[open] summary::after { transform: rotate(180deg) }
+details p { font-family: Georgia, serif; padding: 0 1.5rem 1.5rem; text-transform: none; font-size: max(18px, 1.45rem); line-height: 1.3 }
+a { color: inherit }
+
+@media (max-width: 1080px) {
+  .hero { height: max(71.11vw, 75svh); font-size: 2.8vw }
+  .guests { font-size: 7vw; top: 28% }
+  .hero h1 { font-size: 13.5vw }
+  .date { top: 66% }
+  .memories { height: min(112vw, 75rem) }
+  #heart { transform: none }
+  .venue { padding: 18vw 0 }
+  .information { padding: 10rem 4vw }
+  .tips, .schedule { column-gap: 3vw }
+  .tips h3, .schedule h3 { font-size: 5.85vw }
+  .tips p { line-height: 1.18 }
+  .rsvp { padding: 15rem 0 }
+  .celebration { height: max(100vw, 60rem) }
+  .faq { padding: 10rem 0 14rem }
+}
+@media (max-width: 700px) {
+  .hero { height: clamp(530px, 88svh, 165vw); font-size: clamp(17px, 4vw, 23px) }
+  .guests { font-size: 9.5vw; top: 29% }
+  .hero h1 { font-size: 14.6vw; top: 50% }
+  .invite { top: 38% }
+  .date { top: 61% }
+  .memories { height: 126vw }
+  #heart { width: 100vw }
+  .venue { padding: 26vw 0 30vw }
+  .track { width: 94vw }
+  .letter { font-size: 5.3cqw }
+  .letter h2 { font-size: 13cqw }
+  .information { padding: 21vw 5vw }
+  .information h2, .rsvp h2 { font-size: min(19vw, 104px); height: 1.28em; margin-bottom: 12vw }
+  .tips { display: flex; flex-direction: column; align-items: center; gap: 4rem }
+  .tips .drawing { width: min(55vw, 250px) }
+  .tips article { max-width: 400px }
+  .tips h3 { font-size: min(15vw, 72px); margin: .25em 0 }
+  .tips p { font-size: 16px; max-width: 34ch; margin-inline: auto; line-height: 1.25 }
+  .bow { height: 12vw; width: 100%; margin: 15vw auto }
+  .schedule { grid-template-columns: repeat(2, 1fr); gap: 12vw 5vw }
+  .schedule .drawing { width: 37vw }
+  .schedule h3 { font-size: 9vw }
+  .schedule time { font-size: clamp(18px, 4.5vw, 26px); margin-top: .3em }
+  .schedule li:nth-child(n)::after { display: none }
+  .rsvp { padding: 28vw 0; font-size: clamp(18px, 5vw, 25px) }
+  .rsvp h2 { font-size: min(22vw, 120px); top: 0 }
+  form { min-height: 16em; gap: 2.2em }
+  .song { flex-direction: column; height: auto; gap: .75em; margin-top: .5em }
+  .field input { padding: .35em 0 }
+  .celebration { height: 135vw }
+  .postcard { width: 90vw }
+  .faq { padding: 21vw 0 32vw }
+  .faq h2 { height: 1.5em; margin-bottom: 11vw; font-size: 13vw }
+  summary { font-size: clamp(16px, 4vw, 21px); padding: 1.25rem; line-height: 1.12 }
+  details p { padding: 0 1.25rem 1.25rem }
+}
+@media (max-height: 650px) and (orientation: landscape) {
+  .track { width: min(45rem, 75svh) }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important }
+}
+
+@media (min-width: 701px) and (max-width: 940px) {
+  .schedule li:nth-child(2)::after { width: 51% }
+}

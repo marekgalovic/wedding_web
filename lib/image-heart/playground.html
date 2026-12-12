@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Heart — playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet test bench — the globe is the subject, tools stay out of the way
+   IDEA: a gallery wall wrapped around a sphere
+   PICTURE: the live globe, filling the stage
+   COLOUR and TYPE: white ground, ink #121212, Inter
+   LAYOUT: stage left, slim control column right; stacks under 900px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#121212,#eeeeee);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e6,#2a2a2a);--panel:light-dark(#fafafa,#171717)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:100vh}
+.stage{position:relative;min-height:520px;touch-action:none;cursor:grab;overflow:hidden}
+.stage.drag{cursor:grabbing}.stage.hover{cursor:pointer}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .drop{position:absolute;inset:16px;border:2px dashed var(--ink);border-radius:12px;display:none;place-items:center;font-weight:600;background:color-mix(in srgb,var(--bg) 80%,transparent)}
+.stage.over .drop{display:grid}
+.hud{position:absolute;left:16px;bottom:14px;font-size:13px;color:var(--mute);pointer-events:none}
+aside{border-left:1px solid var(--line);background:var(--panel);padding:22px 20px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;max-height:100vh}
+h1{font-size:18px;font-weight:600;margin:0;line-height:1.2}
+.note{font-size:13px;color:var(--mute);margin:0}
+label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:13px}
+label output{color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--ink);height:28px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button,.file{font:500 13px Inter,sans-serif;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+button:focus-visible,.file:focus-within,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.sw{display:flex;align-items:center;gap:8px;font-size:13px}
+.sw input{width:40px;height:28px;border:1px solid var(--line);border-radius:6px;padding:0;background:none}
+hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.stage{height:72vh}aside{border-left:0;border-top:1px solid var(--line);max-height:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <div class="drop">Drop images to put them on the globe</div>
+    <div class="hud" id="hud"></div>
+  </div>
+  <aside>
+    <div>
+      <h1>Haupt image globe</h1>
+      <p class="note">Test bench. Drag to spin. Showing 36 Haupt photos. Drop other images onto the globe to try them.</p>
+    </div>
+    <div class="row">
+      <label class="file">Add images<input id="files" type="file" accept="image/*" multiple></label>
+      <button id="reset">Haupt photos</button>
+      <button id="reseed">Reshuffle</button>
+      <button id="copy">Copy settings</button>
+    </div>
+    <label style="display:flex;gap:10px;align-items:center;font-size:13px">Shape
+      <select id="shape" style="font:500 13px Inter,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px"><option value="heart" selected>Heart</option><option value="globe">Globe</option></select>
+    </label>
+    <hr>
+    <div id="controls"></div>
+    <div class="sw"><input id="bg" type="color" value="#000000"><span>Background (fade target)</span></div>
+    <label style="display:flex;gap:8px;align-items:center"><input id="rm" type="checkbox"> Simulate reduced motion</label>
+    <pre id="out" style="display:none;white-space:pre-wrap;font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0"></pre>
+  </aside>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+{
+const P = { shape:'heart', globe:1, count:40, radius:1, size:0.4, variance:0, speed:-0.04, sens:0.5, fade:0, desat:0, curve:0, tilt:0, lift:0.4 };
+const DEFS = [
+  ['globe','Globe size',0.3,1.4,0.01],['count','Images on globe',30,220,1],['size','Image size',0.3,0.95,0.01],['variance','Size variance',0,0.8,0.01],
+  ['speed','Idle rotation (− / + = direction)',-0.3,0.3,0.01],['sens','Drag sensitivity',0.2,2.5,0.05],
+  ['fade','Back fade',0,1,0.01],['desat','Back black & white',0,1,0.01],['curve','Follow curvature',0,1,0.01],
+  ['tilt','Resting tilt',-0.5,0.5,0.01],['lift','Hover lift',0,2,0.05]
+];
+const stage = document.getElementById('stage'), hud = document.getElementById('hud');
+const ctl = document.getElementById('controls');
+const fmt = (k,v) => k === 'curve' ? Math.round(v*100)+'%' : v;
+ctl.innerHTML = DEFS.map(([k,l,a,b,s])=>`<label>${l}<output id="o-${k}">${fmt(k,P[k])}</output><input type="range" id="r-${k}" min="${a}" max="${b}" step="${s}" value="${P[k]}"></label>`).join('');
+
+/* ---------- renderer ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30,1,0.1,50);
+const globe = new THREE.Group(); scene.add(globe);
+const bg = new THREE.Color('#000000'); scene.background = bg;
+
+/* ---------- seeded random ---------- */
+let seed = 7;
+const rnd = () => (seed = (seed*16807) % 2147483647, (seed-1)/2147483646);
+
+/* ---------- placeholder artworks ---------- */
+const PALETTES = [
+  ['#2b2118','#5a4632','#a88b5f','#e3d2b0'],['#1d2a24','#3f5a43','#8ea36b','#d9d3b5'],
+  ['#20242e','#41506b','#8aa0b8','#e8e4da'],['#3a1f1a','#7a3b2a','#c98b55','#f0dfc0'],
+  ['#2a2a2a','#5e5a52','#a7a196','#ecebe6'],['#2c2433','#5b4a6e','#b49ac0','#efe6ef'],
+  ['#1f2b33','#2f6f8f','#e3b04b','#f4efe4']
+];
+function makeArt(){
+  const asp = [0.75,0.8,1,1.25,1.33,0.7][Math.floor(rnd()*6)];
+  const w = asp>=1?256:Math.round(256*asp), h = asp>=1?Math.round(256/asp):256;
+  const c = new OffscreenCanvas(w,h), g = c.getContext('2d');
+  const pal = PALETTES[Math.floor(rnd()*PALETTES.length)];
+  const lg = g.createLinearGradient(0,0,0,h); lg.addColorStop(0,pal[rnd()<.5?0:1]); lg.addColorStop(1,pal[rnd()<.5?1:2]);
+  g.fillStyle = lg; g.fillRect(0,0,w,h);
+  g.filter = 'blur(6px)';
+  for(let i=0;i<5;i++){ g.globalAlpha=.35+rnd()*.4; g.fillStyle=pal[Math.floor(rnd()*4)];
+    g.beginPath(); g.ellipse(rnd()*w,rnd()*h,20+rnd()*w*.4,20+rnd()*h*.3,rnd()*3,0,7); g.fill(); }
+  g.filter='blur(2px)'; g.globalAlpha=.9;
+  if(rnd()<.6){ // a figure
+    const x=w*(.35+rnd()*.3), y=h*(.35+rnd()*.15);
+    g.fillStyle=pal[3]; g.beginPath(); g.ellipse(x,y,w*.09,h*.08,0,0,7); g.fill();
+    g.fillStyle=pal[0]; g.beginPath(); g.ellipse(x,y+h*.33,w*.22,h*.24,0,0,7); g.fill();
+  } else { g.fillStyle=pal[0]; g.fillRect(0,h*(.6+rnd()*.2),w,h); }
+  g.filter='none'; g.globalAlpha=1; g.strokeStyle='rgba(0,0,0,.25)'; g.lineWidth=4; g.strokeRect(0,0,w,h);
+  return c;
+}
+
+/* ---------- atlas ---------- */
+const TILE = 400, PAD = 5;
+let atlasTex = null, sources = [];
+function buildAtlas(imgs){
+  const n = Math.min(imgs.length, 256), cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n/cols);
+  const W = cols*TILE, H = rows*TILE;   // WebGL2: non-power-of-two atlas with mipmaps
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.fillStyle='#888'; g.fillRect(0,0,W,H);
+  const rects = [];
+  for(let i=0;i<n;i++){
+    const im = imgs[i], iw = im.width, ih = im.height, inner = TILE-PAD*2;
+    const s = Math.min(inner/iw, inner/ih), dw = iw*s, dh = ih*s;
+    const x = (i%cols)*TILE + PAD + (inner-dw)/2, y = Math.floor(i/cols)*TILE + PAD + (inner-dh)/2;
+    g.drawImage(im,x,y,dw,dh);
+    rects.push({ u:(x+1)/W, v:1-(y+dh-1)/H, w:(dw-2)/W, h:(dh-2)/H, asp:iw/ih });
+  }
+  if(atlasTex) atlasTex.dispose();
+  atlasTex = new THREE.CanvasTexture(c);
+  atlasTex.colorSpace = THREE.SRGBColorSpace;
+  atlasTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  atlasTex.minFilter = THREE.LinearMipmapLinearFilter;
+  return rects;
+}
+
+/* ---------- material: depth fade + back-face silhouette ---------- */
+const mat = new THREE.ShaderMaterial({
+  side: THREE.DoubleSide,
+  uniforms: { uMap:{value:null}, uBg:{value:bg}, uFade:{value:P.fade}, uDesat:{value:P.desat}, uCurve:{value:P.curve}, uRadius:{value:1} },
+  vertexShader: `
+    attribute vec4 aUv; varying vec2 vUv; varying float vDepth; uniform float uRadius; uniform float uCurve;
+    void main(){
+      vUv = aUv.xy + uv * aUv.zw;
+      mat4 m = modelViewMatrix * instanceMatrix;
+      vec3 c = m[3].xyz;
+      float sx = length(m[0].xyz), sy = length(m[1].xyz);
+      vec3 toCam = normalize(-c);
+      vec3 nr = normalize(m[2].xyz);
+      if(dot(nr, toCam) < 0.0) nr = -nr;            // same plane, normal facing the viewer (no mirroring)
+      vec3 N = normalize(mix(toCam, nr, uCurve));     // 0 = flat to screen, 1 = follows the sphere
+      vec3 up = mix(vec3(0.0,1.0,0.0), m[1].xyz / sy, uCurve);
+      vec3 Y = normalize(up - N * dot(up, N));
+      vec3 X = cross(Y, N);
+      vec3 p = c + X * position.x * sx + Y * position.y * sy;
+      float oz = (modelViewMatrix * vec4(0.,0.,0.,1.)).z;
+      vDepth = clamp((c.z - oz) / uRadius, -1.0, 1.0);
+      gl_Position = projectionMatrix * vec4(p, 1.0);
+    }`,
+  fragmentShader: `
+    uniform sampler2D uMap; uniform vec3 uBg; uniform float uFade; uniform float uDesat;
+    varying vec2 vUv; varying float vDepth;
+    void main(){
+      vec3 col = texture2D(uMap, vUv).rgb;
+      float back = 1.0 - smoothstep(-0.35, 0.85, vDepth);   // 0 front, 1 back
+      float l = dot(col, vec3(0.299,0.587,0.114));
+      vec3 c = mix(col, vec3(l), back * uDesat);
+      c = mix(c, uBg, back * 0.9 * uFade);
+      gl_FragColor = vec4(c, 1.0);
+      #include <colorspace_fragment>
+    }`
+});
+
+/* ---------- heart surface (Taubin heart, implicit) ---------- */
+// three.js axes: X right, Y up, Z depth  ->  heart eq. uses x, y(depth), z(up)
+const heartF = (X,Y,Z) => { const a = X*X + 2.25*Z*Z + Y*Y - 1; return a*a*a - X*X*Y*Y*Y - 0.1125*Z*Z*Y*Y*Y; };
+let heartCache = null;
+function heartPoints(){
+  if(heartCache) return heartCache;
+  const M = 5000, g = Math.PI*(3-Math.sqrt(5)), pts = [];
+  for(let i=0;i<M;i++){
+    const y = 1-(i+0.5)/M*2, r = Math.sqrt(1-y*y), th = i*g;
+    const d = new THREE.Vector3(Math.cos(th)*r, y, Math.sin(th)*r);
+    let t = 2; while(t > 0 && heartF(d.x*t,d.y*t,d.z*t) > 0) t -= 0.02;     // outermost crossing
+    let lo = t, hi = t+0.02;
+    for(let k=0;k<24;k++){ const m=(lo+hi)/2; heartF(d.x*m,d.y*m,d.z*m) > 0 ? hi=m : lo=m; }
+    const p = d.multiplyScalar((lo+hi)/2), e = 1e-3;
+    const nrm = new THREE.Vector3(
+      heartF(p.x+e,p.y,p.z)-heartF(p.x-e,p.y,p.z),
+      heartF(p.x,p.y+e,p.z)-heartF(p.x,p.y-e,p.z),
+      heartF(p.x,p.y,p.z+e)-heartF(p.x,p.y,p.z-e)).normalize();
+    if(nrm.dot(p) < 0) nrm.negate();
+    pts.push({ p, nrm });
+  }
+  const box = new THREE.Box3(); pts.forEach(o => box.expandByPoint(o.p));
+  const ctr = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  const sc = 2/Math.max(sz.x,sz.y,sz.z*1.6);
+  pts.forEach(o => o.p.sub(ctr).multiplyScalar(sc));
+  return heartCache = pts;
+}
+function heartSample(n){        // farthest-point sampling = even spacing on the surface
+  const pts = heartPoints(), dist = new Float32Array(pts.length).fill(1e9), out = [];
+  let cur = Math.floor(rnd()*pts.length);
+  for(let k=0;k<n;k++){
+    out.push(pts[cur]); let far = 0, fd = -1;
+    for(let j=0;j<pts.length;j++){ const d = pts[j].p.distanceToSquared(pts[cur].p); if(d < dist[j]) dist[j] = d; if(dist[j] > fd){ fd = dist[j]; far = j; } }
+    cur = far;
+  }
+  return out;
+}
+
+/* ---------- globe build ---------- */
+const geo = new THREE.PlaneGeometry(1,1);
+let mesh = null, cards = [];
+const dummy = new THREE.Object3D(), up = new THREE.Vector3(0,1,0);
+function build(){
+  if(mesh){ globe.remove(mesh); mesh.dispose(); }
+  seed = seedBase;
+  const rects = buildAtlas(sources);
+  mat.uniforms.uMap.value = atlasTex;
+  const n = P.count, R = P.radius, golden = Math.PI*(3-Math.sqrt(5));
+  const spacing = Math.sqrt(4*Math.PI/n)*R;
+  const aUv = new Float32Array(n*4);
+  mesh = new THREE.InstancedMesh(geo, mat, n);
+  mesh.geometry.setAttribute('aUv', new THREE.InstancedBufferAttribute(aUv,4));
+  cards = [];
+  const hs = P.shape === 'heart' ? heartSample(n) : null;
+  const order = rects.map((_, k) => k);
+  for(let k=order.length-1;k>0;k--){ const j = Math.floor(rnd()*(k+1)); [order[k],order[j]] = [order[j],order[k]]; }
+  for(let i=0;i<n;i++){
+    let pos, nrm;
+    if(P.shape === 'heart'){ pos = hs[i].p.clone().multiplyScalar(R); nrm = hs[i].nrm.clone(); }
+    else { const y = 1 - (i+0.5)/n*2, r = Math.sqrt(1-y*y), th = i*golden + (rnd()-.5)*0.35;
+      nrm = new THREE.Vector3(Math.cos(th)*r, y, Math.sin(th)*r).normalize(); pos = nrm.clone().multiplyScalar(R); }
+    const rc = rects[order[i % order.length]];
+    const s = spacing*P.size*(1 + (rnd()-.5)*2*P.variance*0.6);
+    cards.push({ pos, nrm, w:s*Math.sqrt(rc.asp), h:s/Math.sqrt(rc.asp), lift:0, target:0 });
+    aUv.set([rc.u,rc.v,rc.w,rc.h], i*4);
+    place(i);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.computeBoundingSphere();
+  globe.add(mesh);
+  mat.uniforms.uRadius.value = R;
+  fit();
+}
+function place(i){
+  const c = cards[i], k = c.lift*P.lift;
+  dummy.position.copy(c.pos).addScaledVector(c.nrm, P.radius*k*0.07);
+  dummy.up.copy(Math.abs(c.nrm.y) > 0.98 ? new THREE.Vector3(0,0,1) : up);
+  dummy.lookAt(dummy.position.clone().add(c.nrm));   // plane normal = surface normal
+  dummy.scale.set(c.w*(1+k*0.18), c.h*(1+k*0.18), 1);
+  dummy.updateMatrix();
+  mesh.setMatrixAt(i, dummy.matrix);
+}
+
+/* ---------- sizing ---------- */
+function fit(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w,h,false);
+  camera.aspect = w/h;
+  const half = THREE.MathUtils.degToRad(camera.fov/2);
+  const need = P.radius*1.18/P.globe;   // globe size = share of the stage it fills
+  const dist = Math.max(need/Math.tan(half), need/(Math.tan(half)*camera.aspect));
+  camera.position.set(0,0,dist); camera.lookAt(0,0,0);
+  camera.updateProjectionMatrix();
+  wake();
+}
+const ro = new ResizeObserver(fit); ro.observe(stage);
+
+/* ---------- interaction ---------- */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+let reducedSim = false;
+const reduced = () => reduce.matches || reducedSim;
+let yaw = 0, pitch = P.tilt, vYaw = 0, vPitch = 0, dragging = false, lx = 0, ly = 0, lt = 0;
+let pointer = new THREE.Vector2(), pointerIn = false, hovered = -1;
+stage.addEventListener('pointerdown', e => {
+  dragging = true; lx = e.clientX; ly = e.clientY; lt = performance.now();
+  stage.setPointerCapture(e.pointerId); stage.classList.add('drag'); setHover(-1); wake();
+});
+stage.addEventListener('pointermove', e => {
+  const b = stage.getBoundingClientRect();
+  pointer.set((e.clientX-b.left)/b.width*2-1, -(e.clientY-b.top)/b.height*2+1); pointerIn = true;
+  if(dragging){
+    const now = performance.now(), dt = Math.max(now-lt,1);
+    const k = 3.2*P.sens/Math.min(b.width,b.height);
+    const dx = (e.clientX-lx)*k, dy = (e.clientY-ly)*k;
+    yaw += dx; pitch = THREE.MathUtils.clamp(pitch+dy,-0.9,0.9);
+    vYaw = dx/dt*16.7; vPitch = dy/dt*16.7;
+    lx = e.clientX; ly = e.clientY; lt = now;
+  }
+  wake();
+});
+const end = e => { if(!dragging) return; dragging = false; stage.classList.remove('drag');
+  if(performance.now()-lt > 80){ vYaw *= 0.2; vPitch = 0; } wake(); };
+stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+stage.addEventListener('pointerleave', () => { pointerIn = false; setHover(-1); });
+function setHover(i){
+  if(i === hovered) return;
+  if(hovered >= 0 && cards[hovered]) cards[hovered].target = 0;
+  hovered = i; if(i >= 0) cards[i].target = 1;
+  stage.classList.toggle('hover', i >= 0);
+}
+
+/* ---------- loop: pauses off-screen, hidden tab, and when settled ---------- */
+let visible = true, running = false, last = 0, frames = 0, fpsT = 0, fps = 0;
+new IntersectionObserver(([en]) => { visible = en.isIntersecting; wake(); }).observe(stage);
+document.addEventListener('visibilitychange', wake);
+function wake(){ if(!running && visible && !document.hidden){ running = true; last = performance.now(); requestAnimationFrame(tick); } }
+function tick(now){
+  const dt = Math.min((now-last)/16.7, 3); last = now;
+  const idle = reduced() ? 0 : -P.speed*0.01;
+  if(!dragging){
+    vYaw += (idle - vYaw)*0.04*dt;  yaw += vYaw*dt;
+    vPitch *= Math.pow(0.9,dt);     pitch += vPitch*dt;
+    pitch += (P.tilt - pitch)*0.02*dt;
+    pitch = THREE.MathUtils.clamp(pitch,-0.9,0.9);
+  }
+  globe.rotation.set(pitch, yaw, 0, 'XYZ');
+  globe.updateMatrixWorld();
+  if(!dragging && pointerIn && mesh){
+    setHover(pick());
+  }
+  let moving = false;
+  for(let i=0;i<cards.length;i++){
+    const c = cards[i]; if(Math.abs(c.target-c.lift) < 0.001) continue;
+    c.lift += (c.target-c.lift)*0.18*dt; moving = true; place(i);
+  }
+  if(moving) mesh.instanceMatrix.needsUpdate = true;
+  renderer.render(scene,camera);
+  frames++; if(now-fpsT > 500){ fps = Math.round(frames*1000/(now-fpsT)); frames = 0; fpsT = now;
+    hud.textContent = `${cards.length} images · ${renderer.info.render.calls} draw call · ${fps} fps`; }
+  const settled = !dragging && idle === 0 && Math.abs(vYaw) < 1e-5 && Math.abs(vPitch) < 1e-5 && Math.abs(P.tilt-pitch) < 1e-4 && !moving;
+  if(visible && !document.hidden && !settled) requestAnimationFrame(tick); else running = false;
+}
+const vW = new THREE.Vector3(), vV = new THREE.Vector3();
+function pick(){            // screen-space hit test on card centres: works for any curvature setting
+  const pe = camera.projectionMatrix.elements, oz = -camera.position.z;
+  let best = -1, bestZ = -Infinity;
+  for(let i=0;i<cards.length;i++){
+    const c = cards[i];
+    vW.copy(c.pos).applyMatrix4(globe.matrixWorld);
+    vV.copy(vW).applyMatrix4(camera.matrixWorldInverse);
+    if(vV.z < oz) continue;                       // back half
+    vW.project(camera);
+    const s = 1 + c.lift*P.lift*0.18;
+    const hw = c.w*0.5*s*pe[0]/-vV.z, hh = c.h*0.5*s*pe[5]/-vV.z;
+    if(Math.abs(pointer.x-vW.x) < hw && Math.abs(pointer.y-vW.y) < hh && vV.z > bestZ){ best = i; bestZ = vV.z; }
+  }
+  return best;
+}
+
+/* ---------- controls ---------- */
+let seedBase = 7, rebuildT = 0;
+for(const [k] of DEFS){
+  const r = document.getElementById('r-'+k), o = document.getElementById('o-'+k);
+  r.addEventListener('input', () => {
+    P[k] = +r.value; o.textContent = fmt(k, P[k]);
+    if(k === 'globe') fit();
+    if(k === 'fade') mat.uniforms.uFade.value = P.fade;
+    if(k === 'desat') mat.uniforms.uDesat.value = P.desat;
+    if(k === 'curve') mat.uniforms.uCurve.value = P.curve;
+    if(['count','size','variance'].includes(k)){ clearTimeout(rebuildT); rebuildT = setTimeout(build, 60); }
+    wake();
+  });
+}
+document.getElementById('copy').addEventListener('click', () => {
+  const o = { shape:P.shape, globe:P.globe, count:P.count, size:P.size, variance:P.variance, speed:P.speed, sens:P.sens,
+    fade:P.fade, desat:P.desat, curve:P.curve, tilt:P.tilt, lift:P.lift, background:'#'+bg.getHexString(), seed:seedBase };
+  const txt = JSON.stringify(o, null, 2), out = document.getElementById('out');
+  out.textContent = 'Paste into createImageHeart(el, { images, ...these }):\n' + txt; out.style.display = 'block';
+  try { navigator.clipboard.writeText(txt); } catch(_){}
+});
+document.getElementById('shape').addEventListener('change', e => { P.shape = e.target.value; build(); });
+document.getElementById('bg').addEventListener('input', e => { bg.set(e.target.value); wake(); });
+document.getElementById('rm').addEventListener('change', e => { reducedSim = e.target.checked; wake(); });
+document.getElementById('reseed').addEventListener('click', () => { seedBase = 1 + Math.floor(Math.random()*1e6); build(); });
+const loadPhotos = () => Promise.all(Array.from({length:36}, (_, i) => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = `img/${String(i).padStart(2,'0')}.jpg`; }))).then(a => a.filter(Boolean));
+document.getElementById('reset').addEventListener('click', async () => { const p = await loadPhotos(); if(p.length){ sources = p; build(); } });
+async function addFiles(list){
+  const imgs = [];
+  for(const f of list){ if(!f.type.startsWith('image/')) continue;
+    try{ imgs.push(await createImageBitmap(f)); }catch(_){} }
+  if(imgs.length){ sources = imgs; build(); }
+}
+document.getElementById('files').addEventListener('change', e => addFiles(e.target.files));
+stage.addEventListener('dragover', e => { e.preventDefault(); stage.classList.add('over'); });
+stage.addEventListener('dragleave', () => stage.classList.remove('over'));
+stage.addEventListener('drop', e => { e.preventDefault(); stage.classList.remove('over'); addFiles(e.dataTransfer.files); });
+
+/* ---------- start ---------- */
+seed = 11; sources = Array.from({length:36}, makeArt);
+loadPhotos().then(p => { if(p.length) sources = p; build(); });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9dcd4">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Barbora &amp; Marek · 12. júna 2027</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+  <script type="module" src="./invitation.js"></script>
+</head>
+<body>
+  <!-- Color adjustments for the original paintings and envelope. -->
+  <svg width="0" height="0" aria-hidden="true" class="filters">
+    <filter id="garden" color-interpolation-filters="sRGB">
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="0.865" intercept="-0.0588"/>
+        <feFuncG type="linear" slope="0.849" intercept="-0.0510"/>
+        <feFuncB type="linear" slope="0.861" intercept="-0.0588"/>
+      </feComponentTransfer>
+    </filter>
+    <filter id="courtyard" color-interpolation-filters="sRGB">
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="0.994" intercept="-0.2078"/>
+        <feFuncG type="linear" slope="0.968" intercept="-0.1686"/>
+        <feFuncB type="linear" slope="0.928" intercept="-0.0980"/>
+      </feComponentTransfer>
+    </filter>
+    <filter id="hall" color-interpolation-filters="sRGB">
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="1.1" intercept="-0.2588"/>
+        <feFuncG type="linear" slope="0.994" intercept="-0.1647"/>
+        <feFuncB type="linear" slope="0.916" intercept="-0.0863"/>
+      </feComponentTransfer>
+    </filter>
+    <filter id="rose" color-interpolation-filters="sRGB">
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="1" intercept="-0.1020"/>
+        <feFuncG type="linear" slope="1" intercept="-0.2314"/>
+        <feFuncB type="linear" slope="1" intercept="-0.2314"/>
+      </feComponentTransfer>
+    </filter>
+  </svg>
+  <main>
+    <header class="hero painting">
+      <p class="guests script" id="guests">Olunia &amp; Štefan</p>
+      <p class="invite">Pozývame Vás<br>na svatbu.</p>
+      <h1 class="script">Barbora &amp; Marek</h1>
+      <p class="date"><time datetime="2027-06-12">12. jún</time><br>Na Kmíne u Prahy</p>
+    </header>
+
+    <section class="memories" aria-label="Naše fotografie">
+      <div id="heart" role="img" aria-label="Srdce z fotografií. Potiahnutím ho môžete otáčať."></div>
+    </section>
+
+    <section class="venue painting" aria-labelledby="place">
+      <div class="track">
+        <div class="envelope">
+          <div class="pocket" aria-hidden="true"></div>
+          <div class="lid" aria-hidden="true"></div>
+          <div class="letter">
+            <h2 class="script" id="place">Miesto &amp; Čas</h2>
+            <time datetime="2027-06-12T13:00">12. jún 2027<br>13:00</time>
+            <address>Na Kmíne 204/13,<br>Obrazy 16 300, Praha 28</address>
+          </div>
+          <div class="front" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="information" aria-labelledby="info">
+      <h2 class="script" id="info">Informácie</h2>
+      <div class="tips">
+        <article>
+          <div class="drawing clothes" aria-hidden="true"></div>
+          <h3 class="script">Oblečenie</h3>
+          <p>Nemusite to striktne dodrzovat, hlavne nepridte v bielych satach, tu mate vyber odporucanych farieb. DIky &lt;3</p>
+          <div class="swatches" role="img" aria-label="Ružová, zelená, svetlomodrá a bordová"><i></i><i></i><i></i><i></i></div>
+        </article>
+        <article>
+          <div class="drawing gifts" aria-hidden="true"></div>
+          <h3 class="script">Dary</h3>
+          <p>Po zamysleni nad darmi sme sa zhodli ze chceme cash na nasu honeymoon.</p>
+        </article>
+        <article>
+          <div class="drawing visitors" aria-hidden="true"></div>
+          <h3 class="script">Hostia</h3>
+          <p>Ziadne deti!!!! Sory, potom si to nikto neuzije. A Ola tiez suhlasi s tym ze deti na svatbe by nemali byt lebo to je horsie pre vsetkcyh. Ale ked mate dieta co ma napr. 13 tak to je uz v pohode, ale ziadne male deti co by behali okolo</p>
+        </article>
+      </div>
+      <div class="bow" aria-hidden="true"></div>
+      <ol class="schedule" aria-label="Program svadby">
+        <li>
+          <div class="drawing arrival" aria-hidden="true"></div>
+          <h3 class="script">Príchod</h3>
+          <time datetime="14:30">14:30</time>
+        </li>
+        <li>
+          <div class="drawing rings" aria-hidden="true"></div>
+          <h3 class="script">Obrad</h3>
+          <time datetime="15:30">15:30</time>
+        </li>
+        <li>
+          <div class="drawing dinner" aria-hidden="true"></div>
+          <h3 class="script">Hostina</h3>
+          <time datetime="17:00">17:00</time>
+        </li>
+        <li>
+          <div class="drawing dance" aria-hidden="true"></div>
+          <h3 class="script">Prvý Tanec</h3>
+          <time datetime="18:00">18:00</time>
+        </li>
+        <li>
+          <div class="drawing cake" aria-hidden="true"></div>
+          <h3 class="script">Torta</h3>
+          <time datetime="20:00">20:00</time>
+        </li>
+        <li>
+          <div class="drawing disco" aria-hidden="true"></div>
+          <h3 class="script">Diskotéka</h3>
+          <time datetime="22:00">22:00</time>
+        </li>
+      </ol>
+    </section>
+
+    <section class="rsvp" aria-labelledby="reply">
+      <h2 class="script" id="reply">Prídete?</h2>
+      <form id="response" autocomplete="off" aria-labelledby="reply">
+        <fieldset aria-labelledby="reply">
+          <label><input type="radio" name="attending" value="yes" checked><span>Áno</span></label>
+          <label><input type="radio" name="attending" value="no"><span>Nie</span></label>
+        </fieldset>
+        <fieldset aria-label="Sprevádza vás partner?" data-attendee>
+          <label><input type="radio" name="party" value="solo"><span>Sám</span></label>
+          <label class="partner"><input type="radio" name="party" value="couple" checked><span>S partnerom</span></label>
+        </fieldset>
+        <fieldset aria-labelledby="allergy-label" data-attendee>
+          <span id="allergy-label">Alergie:</span>
+          <label><input type="radio" name="allergies" value="yes" checked><span>Áno</span></label>
+          <label><input type="radio" name="allergies" value="no"><span>Nie</span></label>
+        </fieldset>
+        <label class="field allergies">Aké?<input type="text" name="details" maxlength="250"></label>
+        <label class="field song" data-attendee>Pesnička do playlistu:<input type="text" name="song" placeholder="Pesnička a autor" maxlength="150"></label>
+      </form>
+    </section>
+
+    <section class="celebration painting" aria-labelledby="message">
+      <article class="postcard">
+        <h2 class="script" id="message">Tešíme sa na Vás</h2>
+        <div class="stamp" aria-hidden="true"><span>Barbora</span><span>&amp; Marek</span></div>
+        <p>Par slov o tom ako sa na vas tesime,<br>ze spolu oslavime nasu oslavu lasky<br>a zaciatku spolocneho zivota</p>
+      </article>
+    </section>
+
+    <section class="faq" aria-labelledby="questions">
+      <h2 class="script" id="questions">Otázky &amp; Odpovede</h2>
+      <details>
+        <summary>Kedy najneskor mam prist na svatbu?</summary>
+        <p>V programe je príchod o 14:30 a obrad o 15:30.</p>
+      </details>
+      <details>
+        <summary>Kolko penazi chcete na honeymoon?</summary>
+        <p>Informácie o daroch nájdete v časti <a href="#info">Informácie</a>.</p>
+      </details>
+      <details>
+        <summary>Co ked som zdaleka? Kde budem spat?</summary>
+        <p>Podrobnosti o ubytovaní ešte doplníme.</p>
+      </details>
+      <details>
+        <summary>Ako sa ku vam dostanem?</summary>
+        <p>Adresu nájdete na pozvánke v časti <a href="#place">Miesto &amp; Čas</a>.</p>
+      </details>
+      <details>
+        <summary>Mam si doniest vlastny alkohol?</summary>
+        <p>Podrobnosti o nápojoch ešte doplníme.</p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>
