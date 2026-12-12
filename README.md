@@ -29,24 +29,57 @@ Back up `private/secrets.json` securely. The script generates it on first deploy
 
 In the Worker settings, add the final custom domain under **Domains & Routes** before printing QR codes.
 
-## Guest list and QR codes
+## Generate signed invitations and QR codes
 
-Create `private/guests.txt` as UTF-8, one display name per invitation. Append `| solo` for an invitation without a +1. A plain name or `| +1` allows a partner. The suffix stays out of the displayed name. Each nonempty line gets its own URL and one set of answers, even for repeated names.
+Run these steps from the project root after deploying the Worker. Use the same `private/secrets.json` as the deployment. If you have set `SIGNING_KEY` in your shell, it overrides the file.
+
+### 1. Prepare the guest list
+
+Save `private/guests.txt` as UTF-8. Each nonempty line creates one link and one RSVP, even if a name appears twice. Put a couple on one line if they should share a response.
 
 ```text
 Olunia & Štefan
 Ján | solo
+Martina
 Žofia & Tomáš | +1
 ```
 
-Replace the example domain with the live domain and choose a new batch name for each print run.
+- **Without a +1**, append `| solo`. Ján will see no partner question.
+- **With a +1**, use a plain name or append `| +1`. The form defaults to **S partnerom** when the guest accepts.
+
+Only the name before the separator appears on the invitation.
+
+### 2. Generate the signed links
+
+Replace `https://domain.com` with the final HTTPS domain, without a path. Choose a unique batch name using letters, numbers, hyphens or underscores.
 
 ```sh
 npm run invite -- https://domain.com private/guests.txt first-batch
-npx cf d1 raw "$(node -p 'JSON.parse(require("fs").readFileSync("wrangler.jsonc")).d1_databases[0].database_id')" --sql "$(cat private/first-batch/invitations.sql)"
 ```
 
-Use the **url** column of `private/first-batch/links.csv` as the QR payload, exactly as written. Scan a test print and confirm the name on the live page. For reprints, reuse the CSV. Generating another batch creates different URLs. The generator refuses to overwrite an existing batch. A name can be corrected in D1 without changing its link. Deleting the row revokes the link.
+The [generator](scripts/invite.js) creates two local files and refuses to overwrite an existing batch.
+
+| File | Purpose |
+| --- | --- |
+| `private/first-batch/links.csv` | Guest names and complete signed URLs for your QR code generator |
+| `private/first-batch/invitations.sql` | Matching invitation records for the production database |
+
+### 3. Activate the invitations in D1
+
+**Links return 404 until you import their records.** Sign in to the Cloudflare account that owns the Worker. The following commands read the `wedding` database ID from [wrangler.jsonc](wrangler.jsonc) and import the batch once. If you chose a different batch name, update the file path.
+
+```sh
+DB_ID=$(node -p 'JSON.parse(require("fs").readFileSync("wrangler.jsonc", "utf8")).d1_databases[0].database_id')
+npx cf d1 raw "$DB_ID" --sql "$(cat private/first-batch/invitations.sql)"
+```
+
+After a successful import, the links work immediately. No redeployment is needed.
+
+### 4. Print and reprint QR codes
+
+Use the **url** column of `links.csv` exactly as written. Scan a test print and check the guest name and partner options before printing the full batch. Opening a link updates `last_visited_at`.
+
+**Back up the CSV and `private/secrets.json` securely.** For reprints, reuse the original CSV. Generating another batch creates different URLs, and changing the signing key invalidates printed links. To correct a name, edit the existing D1 row. To revoke a link, delete its row.
 
 Keep the CSV, SQL, database exports and logs containing invitation paths private. Git ignores `private/` and `.dev.vars`. The assets build copies only public artwork, fonts, scripts, styles and heart photos to `dist/`. The template is bundled inside the Worker. Photos and other static assets are public to anyone who knows their paths.
 
