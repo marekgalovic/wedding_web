@@ -230,7 +230,7 @@ main { overflow: clip }
   aspect-ratio: 1271/166;
   background: url("./assets/ribbon.svg") center / contain no-repeat;
 }
-.schedule { padding: 0; list-style: none }
+.schedule { padding: 0; list-style: none; container-type: inline-size }
 .schedule h3 { line-height: 1 }
 .schedule time { display: block }
 .schedule li::after {
@@ -244,10 +244,46 @@ main { overflow: clip }
 }
 .schedule li:nth-child(1) { --line: url("./assets/line1.svg") }
 .schedule li:nth-child(2) { --line: url("./assets/line2.svg") }
-.schedule li:nth-child(3)::after { --line: url("./assets/line3.svg"); width: 30%; height: 27%; top: 38%; left: 82% }
-.schedule li:nth-child(4)::after { --line: url("./assets/line4.svg"); width: 27%; height: 24%; top: 8%; left: -13.5% }
+/* Span the margin outside the centered grid and crop the tapered ends offscreen. */
+.schedule li:nth-child(3)::after,
+.schedule li:nth-child(4)::after {
+  --gutter: calc(50vw - 50cqi);
+  width: calc((var(--gutter) + var(--inset)) * 1.1);
+  height: auto;
+  aspect-ratio: 1.2;
+  max-height: 48%;
+  background-size: 100% 100%;
+}
+.schedule li:nth-child(3)::after {
+  --line: url("./assets/line3.svg");
+  --inset: 18%;
+  top: 38%;
+  left: calc(100% - var(--inset));
+}
+.schedule li:nth-child(4)::after {
+  --line: url("./assets/line4.svg");
+  --inset: 13.5%;
+  bottom: 68%;
+  top: auto;
+  left: auto;
+  right: calc(100% - var(--inset));
+}
 .schedule li:nth-child(5)::after { --line: url("./assets/line5.svg"); width: 46%; top: 32%; left: -23% }
 .schedule li:nth-child(6)::after { --line: url("./assets/line6.svg"); width: 56%; top: 29%; left: -35% }
+
+@media (min-width: 1081px) {
+  .information { max-width: min(82rem, 1380px); padding: 10rem 4rem }
+  .information h2 { font-size: min(8.25rem, 144px); height: 1.3em }
+  .information h3 { font-size: min(4rem, 70px) }
+  .information .drawing { width: min(15rem, 260px) }
+  .tips { column-gap: 4.5rem }
+  .tips p { font-size: clamp(15px, 1rem, 17px); line-height: 1.3 }
+  .swatches i { width: 1.6rem; height: 1.6rem }
+  .bow { width: 88%; height: auto; aspect-ratio: 1271/166; margin: 5rem auto }
+  .schedule { row-gap: 6.5rem }
+  .schedule h3 { margin-top: .75rem }
+  .schedule time { margin-top: .5rem; font-size: min(1.7rem, 30px) }
+}
 
 .rsvp {
   position: relative;
@@ -473,7 +509,7 @@ a { color: inherit }
   .tips h3 { font-size: min(15vw, 72px); margin: .25em 0 }
   .tips p { font-size: 16px; max-width: 34ch; margin-inline: auto; line-height: 1.25 }
   .bow { height: 12vw; width: 100%; margin: 15vw auto }
-  .schedule { grid-template-columns: repeat(2, 1fr); gap: 12vw 5vw }
+  .schedule { container-type: normal; grid-template-columns: repeat(2, 1fr); gap: 12vw 5vw }
   .schedule .drawing { width: 37vw }
   .schedule h3 { font-size: 9vw }
   .schedule time { font-size: clamp(18px, 4.5vw, 26px); margin-top: .3em }
