@@ -133,7 +133,7 @@
           <label><input type="radio" name="attending" value="yes" checked><span>Áno</span></label>
           <label><input type="radio" name="attending" value="no"><span>Nie</span></label>
         </fieldset>
-        <fieldset aria-label="Sprevádza vás partner?" data-attendee>
+        <fieldset aria-label="Sprevádza vás partner?" data-attendee data-party>
           <label><input type="radio" name="party" value="solo"><span>Sám</span></label>
           <label class="partner"><input type="radio" name="party" value="couple" checked><span>S partnerom</span></label>
         </fieldset>
@@ -145,6 +145,10 @@
         <label class="field allergies">Aké?<input type="text" name="details" maxlength="250"></label>
         <label class="field song" data-attendee>Pesnička do playlistu:<input type="text" name="song" placeholder="Pesnička a autor" maxlength="150"></label>
       </form>
+      <div class="save-status" hidden>
+        <span role="status" aria-live="polite"></span>
+        <button type="button" hidden>Skúsiť znova</button>
+      </div>
     </section>
 
     <section class="celebration painting" aria-labelledby="message">

@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "wedding",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "build": {
+    "command": "node scripts/assets.js",
+    "watch_dir": ["worker", "index.html", "style.css", "invitation.js", "assets", "lib/image-heart", "scripts/assets.js"]
+  },
+  "assets": { "directory": "./dist" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wedding",
+      "database_id": "107d0bfc-1d5e-4c82-a925-6f89fbbb8940"
+    }
+  ]
+}

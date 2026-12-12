@@ -1,0 +1,23 @@
+{
+  "name": "wedding-invitation",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "dev": "node scripts/demo.js && wrangler dev --port 8787",
+    "deploy": "node scripts/deploy.js",
+    "keygen": "node scripts/keygen.js",
+    "invite": "node scripts/invite.js",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "cf": "1.1.0",
+    "wrangler": "4.173.1"
+  },
+  "dependencies": {
+    "@fontsource/great-vibes": "5.3.1",
+    "three": "0.160.0"
+  }
+}

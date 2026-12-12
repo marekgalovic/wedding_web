@@ -6,3 +6,14 @@ assets/*.fig
 README.md
 lib/image-heart/*.html
 lib/image-heart/README.md
+private/
+.dev.vars*
+.env*
+node_modules/
+.wrangler/
+worker/
+scripts/
+test/
+*.sql
+*.json
+*.jsonc

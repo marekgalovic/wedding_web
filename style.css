@@ -80,21 +80,33 @@ main { overflow: clip }
 .hero {
   --scene: url("./assets/garden.webp");
   --filter: url(#garden);
-  height: max(71.1111vw, 40rem);
+  --lace: min(clamp(68px, 10vw, 186px), 15svh);
+  --trim-height: calc(.75 * var(--lace) + 1px);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-bottom: var(--trim-height);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3.5svh;
   color: var(--cream);
-  font-size: 2.22222vw;
+  font-size: clamp(15px, 2.22222vw, 3.5svh);
+  text-shadow: 0 1px 5px #32170e55;
 }
 .hero::before {
+  /* Extend the painting past the first screen without moving the text. */
+  bottom: calc(-1 * var(--trim-height));
+  background-position: center 33%;
   mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - .75 * var(--lace)) no-repeat,
     url("./assets/lace.svg") center bottom / calc(2 * var(--lace)) var(--lace) repeat-x;
 }
-.hero > * { position: absolute; left: 50.55%; translate: -50% -50%; width: max-content }
-.hero .guests { left: 50.13% }
-.guests { top: 30.05%; font-size: 5.55556vw }
-.invite { top: 37.4% }
-.hero h1 { top: 51.9%; font-size: 11.11111vw; left: 49.7% }
-.date { top: 63.25% }
+.hero > * { width: max-content }
+/* Balance the rotated script's ascenders against the date's baseline. */
+.guests { font-size: min(5.55556vw, 8svh); margin-top: .28em }
+.guests[data-fallback] { font-family: 'Great Vibes', 'Snell Roundhand', cursive; font-weight: 400 }
+.hero h1 { font-size: min(11.11111vw, 17svh); top: .06em }
 
 .memories {
   height: 75rem;
@@ -302,13 +314,16 @@ main { overflow: clip }
 }
 .rsvp h2 { top: .098em; height: 9rem; margin-bottom: 6rem }
 form {
+  --row-gap: 1.5em;
+  --form-height: 11em;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.5em;
-  min-height: 11em;
+  gap: var(--row-gap);
+  min-height: var(--form-height);
   white-space: nowrap;
 }
+form:not(:has([data-party])) { min-height: calc(var(--form-height) - 1em - var(--row-gap)) }
 fieldset, .field {
   border: none;
   margin: 0;
@@ -376,6 +391,21 @@ input:focus-visible + span, input[type=text]:focus-visible, summary:focus-visibl
 .song { gap: 1.5em; font-family: var(--balbin) }
 .song input { width: 10.31em; background-image: url("./assets/long-line.svg") }
 input::placeholder { color: #ffecc640; opacity: 1 }
+.save-status {
+  position: absolute;
+  width: 100%;
+  margin-top: 2rem;
+  font: 16px/1.5 Georgia, serif;
+  text-transform: none;
+}
+.save-status button {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 .celebration {
   --scene: url("./assets/hall.webp");
@@ -474,10 +504,9 @@ details p { font-family: Georgia, serif; padding: 0 1.5rem 1.5rem; text-transfor
 a { color: inherit }
 
 @media (max-width: 1080px) {
-  .hero { height: max(71.11vw, 75svh); font-size: 2.8vw }
-  .guests { font-size: 7vw; top: 28% }
-  .hero h1 { font-size: 13.5vw }
-  .date { top: 66% }
+  .hero { font-size: clamp(15px, 2.8vw, 3.5svh) }
+  .guests { font-size: min(7vw, 8svh) }
+  .hero h1 { font-size: min(13.5vw, 17svh) }
   .memories { height: min(112vw, 75rem) }
   #heart { transform: none }
   .venue { padding: 18vw 0 }
@@ -490,11 +519,9 @@ a { color: inherit }
   .faq { padding: 10rem 0 14rem }
 }
 @media (max-width: 700px) {
-  .hero { height: clamp(530px, 88svh, 165vw); font-size: clamp(17px, 4vw, 23px) }
-  .guests { font-size: 9.5vw; top: 29% }
-  .hero h1 { font-size: 14.6vw; top: 50% }
-  .invite { top: 38% }
-  .date { top: 61% }
+  .hero { font-size: clamp(15px, clamp(17px, 4vw, 23px), 3.5svh) }
+  .guests { font-size: min(9.5vw, 8svh) }
+  .hero h1 { font-size: min(14.6vw, 17svh) }
   .memories { height: 126vw }
   #heart { width: 100vw }
   .venue { padding: 26vw 0 30vw }
@@ -516,7 +543,7 @@ a { color: inherit }
   .schedule li:nth-child(n)::after { display: none }
   .rsvp { padding: 28vw 0; font-size: clamp(18px, 5vw, 25px) }
   .rsvp h2 { font-size: min(22vw, 120px); top: 0 }
-  form { min-height: 16em; gap: 2.2em }
+  form { --form-height: 16em; --row-gap: 2.2em }
   .song { flex-direction: column; height: auto; gap: .75em; margin-top: .5em }
   .field input { padding: .35em 0 }
   .celebration { height: 135vw }

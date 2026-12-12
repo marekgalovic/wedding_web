@@ -14,20 +14,73 @@ function updateQuestions() {
   form.elements.details.parentElement.hidden = !specify;
 }
 
-// The future Worker adapter can listen for this event. Nothing is stored or sent yet.
-form.addEventListener('change', ({ target }) => {
-  updateQuestions();
-  form.dispatchEvent(new CustomEvent('rsvp:change', {
-    bubbles: true,
-    detail: {
-      field: target.name,
-      answers: Object.fromEntries(new FormData(form)),
-    },
-  }));
-});
+form.addEventListener('input', updateQuestions);
 form.addEventListener('submit', event => event.preventDefault());
 window.addEventListener('pageshow', updateQuestions);
 updateQuestions();
+
+if (form.hasAttribute('data-personalized')) {
+  const guests = document.querySelector('#guests');
+  function fitNames() {
+    guests.style.scale = Math.min(1, innerWidth * .88 / guests.offsetWidth);
+  }
+  document.fonts.ready.then(fitNames);
+  window.addEventListener('resize', fitNames);
+  fitNames();
+
+  const status = document.querySelector('.save-status');
+  const message = status.querySelector('span');
+  const retry = status.querySelector('button');
+  status.hidden = false;
+  let timer, pending, saving = false;
+
+  // Only one write in flight. Keep the latest full form while the network catches up.
+  async function flush() {
+    clearTimeout(timer);
+    timer = null;
+    if (saving || !pending) return;
+    const body = pending;
+    pending = null;
+    saving = true;
+    retry.hidden = true;
+    message.textContent = 'Ukladám…';
+    try {
+      const result = await fetch(location.pathname, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+        keepalive: true,
+        signal: AbortSignal.timeout(15000),
+      });
+      if (result.status !== 204) throw new Error('Save failed');
+      if (!pending) message.textContent = 'Odpoveď uložená';
+    } catch {
+      if (!pending) {
+        pending = body;
+        message.textContent = 'Odpoveď sa nepodarilo uložiť.';
+        retry.hidden = false;
+        return;
+      }
+    } finally {
+      saving = false;
+    }
+    if (pending && !timer) flush();
+  }
+
+  form.addEventListener('input', () => {
+    pending = JSON.stringify(Object.fromEntries(new FormData(form)));
+    retry.hidden = true;
+    message.textContent = 'Ukladám…';
+    clearTimeout(timer);
+    timer = setTimeout(flush, 350);
+  });
+  retry.addEventListener('click', flush);
+  window.addEventListener('online', flush);
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flush();
+  });
+}
 
 // The flap clears the opening before the letter emerges. Scrolling up reverses it.
 function ease(t) {
