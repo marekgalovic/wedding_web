@@ -122,7 +122,7 @@ async function startHeart() {
   const { images } = await import('./assets/heart/photos.js');
   const options = {
     images, count: images.length, size: 0.34, globe: 0.93, curve: 1,
-    speed: -0.04, sens: 0.5, lift: 0.4,
+    speed: -0.04, sens: 0.5, lift: 0.4, hoverScale: 1.5,
     background: '#e9dcd4', transparent: true,
   };
   try {

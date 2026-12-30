@@ -137,9 +137,10 @@ main { overflow: clip }
   top: 50%;
   width: 5.4cqh;
   translate: -50% -50%;
-  transition: scale .2s;
+  transform: var(--placement);
+  transition: transform .2s;
 }
-.photo-cloud img:hover { scale: 1.08 }
+.photo-cloud img:hover { transform: var(--placement) scale(var(--hover-scale)) }
 
 .venue {
   --scene: url("./assets/courtyard.webp");

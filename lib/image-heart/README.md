@@ -62,6 +62,7 @@ Then open `http://localhost:3000` (or `:8000`).
 | `curve` | `0` | 0 = cards flat to the screen; 1 = cards follow the surface. |
 | `tilt` | `0` | Resting tilt (about −0.5 to 0.5). |
 | `lift` | `0.4` | Hover lift amount (0–2). |
+| `hoverScale` | `1 + lift × 0.18` | Size multiplier on hover. Set to `1.5` to enlarge photos by 50% without changing how far they lift. |
 | `background` | `'#000000'` | Canvas colour and the target colour for `fade`. |
 | `transparent` | `false` | Transparent canvas. Set `background` to your page colour so the fade still matches. |
 | `seed` | `7` | Layout seed. Change it for a different arrangement. |
