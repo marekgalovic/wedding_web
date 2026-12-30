@@ -117,13 +117,11 @@ reducedMotion.addEventListener('change', queueEnvelope);
 drawEnvelope();
 
 const heart = document.querySelector('#heart');
-const images = Array.from({ length: 36 }, (_, i) =>
-  './lib/image-heart/img/' + String(i).padStart(2, '0') + '.jpg'
-);
 
 async function startHeart() {
+  const { images } = await import('./assets/heart/photos.js');
   const options = {
-    images, count: 60, size: 0.3, globe: 0.93, curve: 1,
+    images, count: images.length, size: 0.34, globe: 0.93, curve: 1,
     speed: -0.04, sens: 0.5, lift: 0.4,
     background: '#e9dcd4', transparent: true,
   };

@@ -102,4 +102,6 @@ FROM invitations ORDER BY name;
 
 The original Figma artwork and page-specific WOFF subsets are in `assets/`. PP Playground Medium is used for the swash headings, TRJN DaVinci for the invitation and schedule, DaVinci for Balbin for the song field and questions, and Biro Script Plus for the postcard. A guest name that needs letters missing from PP Playground uses locally hosted Great Vibes for the whole name. If the licensed full font becomes available, replace the subset and remove the fallback check in `worker/index.js`. Confirm web embedding rights with the designer.
 
-The Worker serves Three.js locally for the interactive heart. A CSS renderer provides a fallback. Replace the sample photos if desired. Review the draft information, postcard and FAQ copy, venue address and times before printing. The card shows 13:00 while the schedule starts at 14:30 with a ceremony at 15:30.
+The WebGL heart and its CSS fallback show one card per photo. Add or remove `img-*.jpg` files in `assets/heart/` to change the selection. The build generates the photo list, fits each photo within 400 × 400 pixels and strips metadata from the public copies. The Worker serves Three.js locally.
+
+Review the draft information, postcard and FAQ copy, venue address and times before printing. The card shows 13:00 while the schedule starts at 14:30 with a ceremony at 15:30.
