@@ -6,7 +6,7 @@
 }
 @font-face {
   font-family: "TRJN DaVinci";
-  src: url("./assets/fonts/davinci.woff") format("woff");
+  src: url("./assets/fonts/davinci-sk.woff") format("woff");
   font-weight: 400;
   font-display: swap;
 }
@@ -18,7 +18,7 @@
 }
 @font-face {
   font-family: "Biro Script Plus";
-  src: url("./assets/fonts/biro.woff") format("woff");
+  src: url("./assets/fonts/biro-sk.woff") format("woff");
   font-weight: 400;
   font-display: swap;
 }
